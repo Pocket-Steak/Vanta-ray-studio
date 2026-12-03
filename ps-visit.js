@@ -3,6 +3,9 @@
  * public folder, so it loads from the app's own origin and passes script-src 'self').
  *
  * Use:  <script src="/ps-visit.js" data-app="myoc" defer></script>
+ *       data-endpoint="/sb/functions/v1/visit" (optional): send visits through the app's own address
+ *       instead of supabase.co (school web filters block supabase.co). Only a same-site path starting
+ *       with "/" is accepted; the app must relay it to HQ's visit function (Vercel/Next rewrite).
  *
  * - Each browser gets a random id (localStorage "ps_vid"); nothing else is stored on the device.
  * - Who: a signed-in Supabase user is read from the app's own session (localStorage or the
@@ -18,9 +21,10 @@
 (function () {
   'use strict';
   if (window.PSVisit) return;
-  var FN = 'https://vmmdskviwqddgalccoyc.supabase.co/functions/v1/visit';
   var me = document.currentScript || document.querySelector('script[data-app][src*="ps-visit"]');
   var APP = me && me.getAttribute('data-app');
+  var EP = me && me.getAttribute('data-endpoint');
+  var FN = EP && /^\/(?!\/)[\w\-\/.]+$/.test(EP) ? EP : 'https://vmmdskviwqddgalccoyc.supabase.co/functions/v1/visit';
   var host = location.hostname;
   var off = !APP || navigator.webdriver || /^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$|\.local$/.test(host) && !window.PS_VISIT_DEV;
   var who = null, told = null, view = null, secs = 0, sent = 0, path = null, starting = false;
